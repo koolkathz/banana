@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BANANA OVERLORD 🍌</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Comic Neue', cursive; }
+    .banana-bg {
+      background: linear-gradient(135deg, #FFEE00, #FFAA00, #FF6600);
+      background-size: 300% 300%;
+      animation: bananaChaos 6s ease infinite;
+    }
+    @keyframes bananaChaos {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .mega-banana {
+      font-size: 280px;
+      transition: transform 0.1s;
+      cursor: pointer;
+      user-select: none;
+    }
+    .mega-banana:active {
+      transform: scale(0.8) rotate(20deg);
+    }
+    .floating {
+      position: absolute;
+      font-size: 50px;
+      pointer-events: none;
+      animation: floatUp 2.5s forwards;
+      z-index: 100;
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-300px); }
+    }
+  </style>
+</head>
+<body class="banana-bg min-h-screen text-gray-900 overflow-x-hidden">
+
+  <nav class="fixed top-0 w-full bg-black/90 text-yellow-300 py-4 z-50 border-b-4 border-yellow-400">
+    <div class="max-w-6xl mx-auto px-6 flex justify-between items-center text-2xl font-black">
+      <div>BANANA OVERLORD</div>
+      <div class="flex items-center gap-8">
+        <span>Bananas: <span id="total" class="text-4xl">0</span></span>
+        <span class="text-yellow-200">Peeled: <span id="peeled" class="text-4xl">0</span></span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MEGA CLICKER -->
+  <section class="min-h-screen flex flex-col items-center justify-center pt-20">
+    <h1 class="text-8xl font-black tracking-tighter mb-4 text-center">CLICK THE BANANA<br>YOU COWARD</h1>
+    
+    <div id="bigBanana" class="mega-banana">🍌</div>
+    
+    <p id="clickPower" class="text-4xl font-bold mt-8 text-yellow-900">+1 banana per click</p>
+  </section>
+
+  <!-- SHOP -->
+  <section class="bg-black text-yellow-300 py-20">
+    <div class="max-w-6xl mx-auto px-6">
+      <h2 class="text-6xl font-black text-center mb-12">BANANA EMPIRE SHOP</h2>
+      <div class="grid md:grid-cols-3 gap-8" id="shop">
+        <!-- Upgrades added by JS -->
+      </div>
+    </div>
+  </section>
+
+  <div class="fixed bottom-6 left-6 bg-black/80 text-yellow-300 px-6 py-3 rounded-3xl text-xl font-bold border-4 border-yellow-400">
+    Total Bananas: <span id="grandTotal" class="text-3xl">0</span>
+  </div>
+
+  <footer class="bg-black text-yellow-300 py-12 text-center">
+    <p class="text-5xl">YOU ARE NOW PART OF THE BANANA CULT</p>
+    <p class="mt-4 text-xl">May your potassium levels be ever in your favor 🍌</p>
+  </footer>
+
+  <script>
+    let bananas = 0;
+    let totalPeeled = 0;
+    let clickPower = 1;
+
+    const upgrades = [
+      { name: "🍌 Monkey Assistant", cost: 25, increase: 2, count: 0 },
+      { name: "🥜 Peanut Butter Factory", cost: 80, increase: 8, count: 0 },
+      { name: "🚚 Banana Truck Fleet", cost: 250, increase: 25, count: 0 },
+      { name: "🌴 Banana Plantation", cost: 800, increase: 90, count: 0 },
+      { name: "🦍 Gorilla Gang", cost: 2500, increase: 300, count: 0 }
+    ];
+
+    const bigBanana = document.getElementById('bigBanana');
+    const totalEl = document.getElementById('total');
+    const peeledEl = document.getElementById('peeled');
+    const grandTotalEl = document.getElementById('grandTotal');
+
+    function createFloatingBanana(x, y) {
+      const float = document.createElement('div');
+      float.className = 'floating';
+      float.textContent = '🍌';
+      float.style.left = x + 'px';
+      float.style.top = y + 'px';
+      document.body.appendChild(float);
+      setTimeout(() => float.remove(), 3000);
+    }
+
+    function playClickSound() {
+      const audio = new Audio('https://freesound.org/data/previews/276/276951_5123854-lq.mp3');
+      audio.volume = 0.4;
+      audio.play().catch(() => {});
+    }
+
+    bigBanana.addEventListener('click', (e) => {
+      bananas += clickPower;
+      totalPeeled += clickPower;
+      
+      totalEl.textContent = Math.floor(bananas);
+      peeledEl.textContent = totalPeeled;
+      grandTotalEl.textContent = totalPeeled;
+
+      playClickSound();
+      
+      // Floating bananas
+      for (let i = 0; i < 5; i++) {
+        setTimeout(() => {
+          createFloatingBanana(e.clientX + (Math.random() * 100 - 50), e.clientY - 30);
+        }, i * 60);
+      }
+
+      // Visual feedback
+      bigBanana.style.transform = 'scale(0.7) rotate(-25deg)';
+      setTimeout(() => bigBanana.style.transform = '', 80);
+    });
+
+    // Render Shop
+    function renderShop() {
+      const shopDiv = document.getElementById('shop');
+      shopDiv.innerHTML = '';
+      
+      upgrades.forEach((upgrade, index) => {
+        const div = document.createElement('div');
+        div.className = `bg-zinc-900 p-8 rounded-3xl border-4 border-yellow-400 hover:border-white transition-all ${upgrade.count > 0 ? 'ring-4 ring-yellow-300' : ''}`;
+        div.innerHTML = `
+          <div class="text-6xl mb-4">${upgrade.name.split(' ')[0]}</div>
+          <h3 class="text-3xl font-black">${upgrade.name}</h3>
+          <p class="text-2xl mt-4">+${upgrade.increase} / sec</p>
+          <p class="text-xl mt-6 font-bold">Cost: ${upgrade.cost} bananas</p>
+          <p class="text-lg text-yellow-400">Owned: ${upgrade.count}</p>
+          <button onclick="buyUpgrade(${index})" 
+                  class="mt-6 w-full bg-yellow-300 text-black py-5 rounded-2xl font-black text-xl hover:bg-white">
+            BUY
+          </button>
+        `;
+        shopDiv.appendChild(div);
+      });
+    }
+
+    window.buyUpgrade = function(index) {
+      const upgrade = upgrades[index];
+      if (bananas >= upgrade.cost) {
+        bananas -= upgrade.cost;
+        upgrade.count++;
+        upgrade.cost = Math.floor(upgrade.cost * 1.4);
+        
+        totalEl.textContent = Math.floor(bananas);
+        renderShop();
+      }
+    };
+
+    // Auto production
+    setInterval(() => {
+      let production = 0;
+      upgrades.forEach(u => production += u.increase * u.count);
+      if (production > 0) {
+        bananas += production / 10;
+        totalEl.textContent = Math.floor(bananas);
+        grandTotalEl.textContent = totalPeeled;
+      }
+    }, 100);
+
+    // Random banana rain
+    setInterval(() => {
+      if (Math.random() > 0.6) {
+        const x = Math.random() * window.innerWidth;
+        createFloatingBanana(x, -50);
+      }
+    }, 800);
+
+    renderShop();
+  </script>
+</body>
+</html>
